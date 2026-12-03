@@ -107,6 +107,44 @@ describe('OffscreenBrowserBackend lifecycle', () => {
     })
   })
 
+  it('opens a workspace page in its prepared network partition', async () => {
+    const manager = {
+      registerOffscreenGuest: registerOffscreenGuestLikeBrowserManager,
+      unregisterGuest: vi.fn()
+    }
+    const backend = new OffscreenBrowserBackend(
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this fixture provides the registration methods the backend calls.
+      manager as never,
+      {
+        prepareSessionPartition: async ({ worktreeId, profileId }) => {
+          if (worktreeId !== 'remote-workspace' || profileId !== 'default') {
+            throw new Error('Wrong workspace route')
+          }
+          return 'persist:worker-browser-route'
+        }
+      }
+    )
+    await backend.createTab({ url: 'http://localhost:3080', worktreeId: 'remote-workspace' })
+    expect(mocks.BrowserWindow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        webPreferences: expect.objectContaining({ partition: 'persist:worker-browser-route' })
+      })
+    )
+    await backend.destroyAll()
+  })
+
+  it('refuses a page when its workspace route cannot be prepared', async () => {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: preparation rejects before the backend can access the manager.
+    const backend = new OffscreenBrowserBackend({} as never, {
+      prepareSessionPartition: async () => {
+        throw new Error('SSH route unavailable')
+      }
+    })
+    await expect(
+      backend.createTab({ url: 'http://localhost:3080', worktreeId: 'remote-workspace' })
+    ).rejects.toThrow('SSH route unavailable')
+  })
+
   it('preserves a replacement page when the old window finishes closing', async () => {
     const browserManager = {
       registerOffscreenGuest: vi.fn(registerOffscreenGuestLikeBrowserManager),

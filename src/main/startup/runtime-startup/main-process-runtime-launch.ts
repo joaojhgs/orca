@@ -15,6 +15,7 @@ import { createRuntimeEnvironmentMobileRelayHosts } from '../../ipc/runtime-envi
 import { registerHeadlessPtyRuntime } from '../../ipc/pty/register-headless-runtime'
 import { publishHeadlessRuntimeGraph } from '../../runtime/session-graph/headless-runtime-graph'
 import { OffscreenBrowserBackend } from '../../browser/backends/offscreen-browser-backend'
+import { createOffscreenPagePartitionPreparation } from '../../browser/backends/offscreen-page-session'
 import { memorySaverIdleMs } from '../../browser/backends/offscreen-page-idle-freeing'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
 import { getDesktopRelayStatus } from '../cloud-startup/main-process-relay-status'
@@ -180,6 +181,9 @@ async function launchServeMode(
   if (state.headlessBrowserDisplayAvailable && !e2eHeadlessServeWithoutBrowser()) {
     runtime.setOffscreenBrowserBackend(
       new OffscreenBrowserBackend(browserManager, {
+        prepareSessionPartition: createOffscreenPagePartitionPreparation((worktreeId) =>
+          runtime.resolveOffscreenBrowserSshRoute(worktreeId)
+        ),
         getAgentBrowserBridge: () => state.agentBrowserBridge,
         onPageNavigated: (page) => runtime.serveBrowserPageNavigated(page),
         isPageSaved: (page) => runtime.serveBrowserTabs.isSaved(page),

@@ -121,6 +121,8 @@ export type RuntimeStore = {
   getMobileClientTabSelections?: Store['getMobileClientTabSelections']
   setMobileClientTabSelections?: Store['setMobileClientTabSelections']
   getSettings(): {
+    browserSshWorkspaceRoutingDisabledTargetIds?: GlobalSettings['browserSshWorkspaceRoutingDisabledTargetIds']
+    browserSshWorkspaceRoutingProbeSkippedTargetIds?: GlobalSettings['browserSshWorkspaceRoutingProbeSkippedTargetIds']
     browserClientHostedRemoteEnabled?: GlobalSettings['browserClientHostedRemoteEnabled']
     autoRenameBranchFromWork?: GlobalSettings['autoRenameBranchFromWork']
     nativeChatAutoName?: GlobalSettings['nativeChatAutoName']
